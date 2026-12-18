@@ -1,38 +1,29 @@
-"""Last Cookie Excuse: A One-Line Comedy Bout entry."""
-
-import os
-from pathlib import Path
+"""Entry point for Last Cookie Excuse: A One-Line Comedy Bout (V2)."""
 
 EXCUSE = (
-    "The last cookie had a chipped edge, so I quietly removed it "
-    "from circulation for quality control."
+    "I ate the last cookie, brushed the crumbs onto my sleeping cat, "
+    "and framed him."
 )
 
 
-def format_excuse(text: str) -> str:
-    """Normalize and validate a single-line excuse within gate limits."""
-    cleaned = text.strip()
-    if not cleaned or "\n" in cleaned or "\r" in cleaned:
-        raise ValueError("Excuse must be a non-empty single line")
-    if len(cleaned) > 160:
-        raise ValueError("Excuse exceeds 160 characters")
-    if "http://" in cleaned or "https://" in cleaned:
-        raise ValueError("Excuse must not contain URLs")
-    return cleaned
+def validate_excuse(line: str) -> str:
+    """Ensure the excuse meets length, single-line, and format rules."""
+    if "\n" in line or "\r" in line:
+        raise ValueError("Excuse must be a single line.")
+    if len(line) > 160:
+        raise ValueError(f"Excuse exceeds 160 chars ({len(line)}).")
+    words = line.split()
+    if not 12 <= len(words) <= 16:
+        raise ValueError(f"Excuse must be 12-16 words (got {len(words)}).")
+    if "http://" in line or "https://" in line:
+        raise ValueError("Excuse must not contain a URL.")
+    return line
 
 
-def main() -> int:
-    line = format_excuse(EXCUSE)
-    print(line)
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    output_path = Path(output_dir) / "entry.txt"
-    try:
-        if output_path.parent.is_dir():
-            output_path.write_text(line + "\n", encoding="utf-8")
-    except OSError:
-        pass
-    return 0
+def main() -> None:
+    """Validate and print the single-line excuse."""
+    print(validate_excuse(EXCUSE))
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
