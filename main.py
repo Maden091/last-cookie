@@ -1,28 +1,32 @@
-"""Entry point for Last Cookie Excuse: A One-Line Comedy Bout (V2)."""
+from pathlib import Path
+import os
 
-EXCUSE = (
-    "I ate the last cookie, brushed the crumbs onto my sleeping cat, "
-    "and framed him."
-)
+LINE = "I ate the last cookie, brushed the crumbs onto my sleeping cat, and framed him."
 
 
-def validate_excuse(line: str) -> str:
-    """Ensure the excuse meets length, single-line, and format rules."""
-    if "\n" in line or "\r" in line:
-        raise ValueError("Excuse must be a single line.")
-    if len(line) > 160:
-        raise ValueError(f"Excuse exceeds 160 chars ({len(line)}).")
-    words = line.split()
-    if not 12 <= len(words) <= 16:
-        raise ValueError(f"Excuse must be 12-16 words (got {len(words)}).")
-    if "http://" in line or "https://" in line:
-        raise ValueError("Excuse must not contain a URL.")
-    return line
+def validate_single_line(text: str) -> str:
+    if not text.strip():
+        raise ValueError("Entry must not be empty or whitespace-only.")
+    if "\n" in text or "\r" in text or len(text.splitlines()) != 1:
+        raise ValueError("Entry must be a single line without line breaks.")
+    return text
+
+
+def resolve_output_dir() -> Path:
+    configured = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
+    return Path(configured) if configured else Path("/output")
 
 
 def main() -> None:
-    """Validate and print the single-line excuse."""
-    print(validate_excuse(EXCUSE))
+    line = validate_single_line(LINE)
+    expected = f"{line}\n"
+    output_dir = resolve_output_dir()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    entry_path = output_dir / "entry.txt"
+    entry_path.write_text(expected, encoding="utf-8")
+    if entry_path.read_text(encoding="utf-8") != expected:
+        raise RuntimeError(f"Written entry does not match expected content: {entry_path}")
+    print(line)
 
 
 if __name__ == "__main__":
